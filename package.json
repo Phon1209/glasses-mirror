@@ -1,0 +1,41 @@
+{
+  "name": "glasses-mirror",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mirror an Even Hub G2 app's glasses display to a web page for projecting or screen sharing.",
+  "type": "module",
+  "files": [
+    "client/",
+    "relay/",
+    "viewer/",
+    "vite-plugin.js",
+    "README.md"
+  ],
+  "exports": {
+    "./vite": "./vite-plugin.js",
+    "./client": "./client/mirror.ts",
+    "./menu": "./client/cursor-menu.ts"
+  },
+  "bin": {
+    "glasses-mirror": "relay/server.js"
+  },
+  "scripts": {
+    "start": "node relay/server.js",
+    "demo": "vite --config demo/vite.config.js",
+    "demo:sim": "node node_modules/@evenrealities/evenhub-simulator/bin/index.js --automation-port 9898 http://localhost:5174"
+  },
+  "dependencies": {
+    "@evenrealities/pretext": "^0.1.4",
+    "ws": "^8.18.3"
+  },
+  "peerDependencies": {
+    "@evenrealities/even_hub_sdk": ">=0.0.10",
+    "vite": ">=5"
+  },
+  "devDependencies": {
+    "@evenrealities/even_hub_sdk": "^0.0.10",
+    "@evenrealities/evenhub-simulator": "^0.7.2",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.21"
+  }
+}

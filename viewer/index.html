@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glasses Mirror</title>
+  <style>
+    :root {
+      --green: 60, 250, 68;
+      --page: #0b0d0c;
+      --chrome: #8a948c;
+      --chrome-dim: #4a524c;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--page); color: var(--chrome);
+      font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { display: flex; flex-direction: column; }
+
+    header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
+    header .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--chrome-dim); flex: none; }
+    header .dot.on { background: rgb(var(--green)); box-shadow: 0 0 8px rgba(var(--green), .7); }
+    header .app { color: #d6ddd7; font-weight: 600; }
+    header .spacer { flex: 1; }
+    header button { background: none; border: 1px solid var(--chrome-dim); color: var(--chrome);
+      border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; }
+    header button[aria-pressed="true"] { color: rgb(var(--green)); border-color: rgba(var(--green), .5); }
+    body.presenting header { opacity: 0; transition: opacity .3s; }
+    body.presenting header:hover { opacity: 1; }
+
+    main { flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; padding: 16px; }
+    #frame { position: relative; }
+    #stage { display: block; width: 100%; height: 100%; background: #000; border-radius: 6px;
+      outline: 1px solid #1c211d; }
+    body.glow #stage { filter: drop-shadow(0 0 2px rgba(var(--green), .8)); }
+
+    #toast { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%);
+      padding: 8px 18px; border-radius: 999px; background: rgba(20, 26, 21, .92);
+      border: 1px solid rgba(var(--green), .4); color: rgb(var(--green));
+      font-size: 20px; font-weight: 600; letter-spacing: .02em; pointer-events: none;
+      opacity: 0; transition: opacity .25s; white-space: nowrap; }
+    #toast.show { opacity: 1; transition: none; }
+    body:not(.gestures) #toast { display: none; }
+
+    #stale { position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      padding: 4px 12px; border-radius: 999px; background: #2a1d10; color: #e8b46a; font-size: 13px;
+      display: none; }
+    body.stale #stale { display: block; }
+  </style>
+</head>
+<body class="gestures">
+  <header>
+    <span class="dot" id="dot"></span>
+    <span id="status">Connecting to relay…</span>
+    <span class="app" id="app"></span>
+    <span class="spacer"></span>
+    <button id="btn-gestures" aria-pressed="true" title="Show swipes and taps (G)">Gestures</button>
+    <button id="btn-glow" aria-pressed="false" title="Soft glow like the real lens (L)">Glow</button>
+    <button id="btn-present" title="Full screen, hide this bar (F)">Present</button>
+  </header>
+  <main>
+    <div id="frame">
+      <canvas id="stage" width="576" height="288"></canvas>
+    </div>
+    <div id="toast"></div>
+    <div id="stale">App disconnected, showing the last screen</div>
+  </main>
+  <script type="module" src="/viewer.js"></script>
+</body>
+</html>
