@@ -56,7 +56,7 @@ export function installMirror(bridge: AnyBridge, url: string): void {
   bridge[INSTALLED] = true
 
   const state: MirrorSnapshot = { page: 0, boxes: [], closed: false }
-  const socket = new RelaySocket(url.replace(/\/+$/, '') + '/app', () => sendSnapshot(true))
+  const socket = new RelaySocket(mirrorUrl(url) + '/app', () => sendSnapshot(true))
 
   let snapshotTimer: ReturnType<typeof setTimeout> | null = null
   function sendSnapshot(now = false) {
@@ -157,6 +157,21 @@ export function installMirror(bridge: AnyBridge, url: string): void {
   }
 
   ;(globalThis as any).__glassesMirror = { state, socket }
+}
+
+// Accepts "192.168.1.20", "192.168.1.20:8787", "http://…" or "ws://…" and returns
+// "ws://host:port". Same rules as mirrorUrl() in vite-plugin.js.
+export function mirrorUrl(raw: string): string {
+  let url = String(raw ?? '').trim().replace(/^['"]|['"]$/g, '')
+  if (!/^[a-z]+:\/\//i.test(url)) url = 'ws://' + url
+  url = url.replace(/^http:/i, 'ws:').replace(/^https:/i, 'wss:')
+  try {
+    const u = new URL(url)
+    if (!u.port) u.port = '8787'
+    return `${u.protocol}//${u.host}`
+  } catch {
+    return url.replace(/\/+$/, '')
+  }
 }
 
 function patch(bridge: AnyBridge, name: string, after: (args: any[], result: unknown) => void) {

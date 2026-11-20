@@ -18,8 +18,14 @@ const files = {
   '/vendor/pretext.js': [fileURLToPath(import.meta.resolve('@evenrealities/pretext')), 'text/javascript; charset=utf-8'],
 }
 
+const isLocal = addr => /^(::1|127\.|::ffff:127\.)/.test(addr ?? '')
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost')
+  // A page opened from another device proves that device can reach the relay.
+  if (url.pathname === '/' && !isLocal(req.socket.remoteAddress)) {
+    log(`viewer opened from ${req.socket.remoteAddress} (that device can reach the relay)`)
+  }
   const entry = files[url.pathname]
   if (!entry) {
     res.writeHead(404).end('Not found')
@@ -72,6 +78,7 @@ function onApp(ws, req) {
       return
     }
     if (msg.t === 'snapshot') {
+      if (!lastSnapshot) log(`first screen received from "${msg.app ?? 'app'}"`)
       lastSnapshot = text
       if (msg.app && msg.app !== appName) {
         appName = msg.app
@@ -111,6 +118,17 @@ function lanAddresses() {
     .map(a => a.address)
 }
 
+server.on('error', err => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(`\n  Port ${PORT} is already in use, probably by another glasses-mirror relay.`)
+    console.error('  Use the one that is running, or stop it first. To find it on Windows:')
+    console.error(`    Get-NetTCPConnection -LocalPort ${PORT} -State Listen | Select-Object OwningProcess`)
+    console.error(`  Or start this one on another port: set the PORT environment variable.\n`)
+    process.exit(1)
+  }
+  throw err
+})
+
 server.listen(PORT, '0.0.0.0', () => {
   const ips = lanAddresses()
   console.log('glasses-mirror relay running\n')
@@ -118,4 +136,7 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log('\n  In the app\'s .env.local, set one of:')
   for (const ip of ips) console.log(`    VITE_MIRROR_URL=ws://${ip}:${PORT}`)
   console.log(`    VITE_MIRROR_URL=ws://localhost:${PORT}   (simulator on this machine)\n`)
+  console.log("  To check that the phone can reach this laptop, open one of these in the phone's browser:")
+  for (const ip of ips) console.log(`    http://${ip}:${PORT}`)
+  console.log('  This window logs "app connected" when the app gets through.\n')
 })

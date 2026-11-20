@@ -63,11 +63,13 @@ The mirror is on only while `VITE_MIRROR_URL` is set. Put it in the app's `.env.
 VITE_MIRROR_URL=ws://192.168.1.20:8787
 ```
 
+A bare address works too (`192.168.1.20`). The mirror adds `ws://` and port 8787. When the dev server starts, it prints whether the mirror is on and which address it will use.
+
 When the setting is empty or missing, the plugin does nothing and the build contains no mirror code. So you can leave the plugin in the app for good.
 
-### 4. Allow the connection (real glasses)
+### 4. Allow the connection (packaged apps)
 
-The Even Hub app may block network connections the app hasn't declared. Add the relay to the `network` permission in `app.json`:
+When the app is loaded from a dev server by QR code, no permission is needed. A packaged `.ehpk` may be blocked from network connections it hasn't declared. If so, add the relay to the `network` permission in `app.json`:
 
 ```json
 { "name": "network", "desc": "Mirror the display to a projector.", "whitelist": ["ws://192.168.1.20:8787"] }
@@ -202,7 +204,7 @@ To mirror your own app in the simulator, set `VITE_MIRROR_URL=ws://localhost:878
 | What you see | Try |
 |---|---|
 | "Relay offline, retrying…" | The relay isn't running. Start it with `npm start`. |
-| "Relay connected, waiting for the app…" or "App not connected" | Check that `VITE_MIRROR_URL` is set and that the app's dev server was restarted after you set it. In the app's console, look for `[glasses-mirror] connected to …`. |
+| "Relay connected, waiting for the app…" or "App not connected" | Work through these in order:<br>1. When the app's dev server starts, it should print `[glasses-mirror] on: the app will connect to ws://…`. If it says `off`, `VITE_MIRROR_URL` isn't set in that app's `.env.local`, or the server was started before you set it.<br>2. Open `http://<laptop address>:8787` in the phone's browser. The relay window should log `viewer opened from …`. If the page doesn't load, the phone can't reach the laptop: check the Wi-Fi, the firewall, or a VPN.<br>3. If the phone's browser works but the app still doesn't connect, add the relay to the `network` whitelist in `app.json`. |
 | Works in the simulator, not on the glasses | Use the laptop's network address, not `localhost`. Add the address to `app.json`. Try a phone hotspot. |
 | "App disconnected, showing the last screen" | The phone lost the network or the app closed. It reconnects by itself. |
 | The menu highlight doesn't move on the projector | The app uses a native list. Switch to `CursorMenu`. |
@@ -228,7 +230,7 @@ Known gaps:
 - **The exit dialog:** the firmware draws it, so the viewer shows an "Exit?" label instead.
 - **Border brightness:** the viewer uses `borderColor` (0–15), as the SDK docs describe. The simulator draws every border at full brightness.
 
-Not yet tested on real glasses, only in the simulator.
+Tested on real glasses (2026-11-19) with the app loaded from a dev server by QR code: the screen, cursor menu and gestures came through, with no `app.json` whitelist needed. Packaged `.ehpk` builds haven't been tried yet.
 
 ## Working on glasses-mirror
 
